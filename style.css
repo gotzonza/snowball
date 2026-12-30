@@ -80,8 +80,15 @@ section.yard:not(.hero){padding:clamp(.8rem,1.1vw,1rem) 0 clamp(5rem,10vw,8.5rem
 .drift{position:absolute;left:0;width:100%;overflow:visible;pointer-events:none}.d1{fill:#fff}.d2{fill:#9fb6e6}
 .fence>.drift{top:-1.35rem;left:-1.1rem;width:calc(100% + 2.2rem);height:2.9rem;z-index:3}
 .fence h2 .drift{top:-.52em;height:.95em;left:-1%;width:102%;z-index:1}
-.snow{position:relative;height:clamp(25rem,66svh,46rem);overflow:hidden;background:#dfe6f6 var(--still) 50% 50%/cover;box-shadow:inset 0 0 0 3px var(--dark)}
-.snow canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}.live canvas{opacity:1}
+.finds{display:grid;grid-template:100%/repeat(10,1fr);height:clamp(2.5rem,5.2vw,3.7rem);max-width:46rem;margin:0 auto calc(var(--w)*-.6)}
+.finds i{display:flex;align-items:center;justify-content:center;min-width:0}
+.finds canvas{height:82%;max-width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(0);opacity:.34;transition:filter .5s,opacity .5s}
+.finds .got canvas{filter:drop-shadow(0 .12rem .1rem rgba(40,15,5,.55));opacity:1;animation:got .7s cubic-bezier(.3,1.8,.5,1)}
+.finds .no canvas{animation:no .5s}
+@keyframes got{0%{transform:translateY(-1.6rem) scale(2.1) rotate(-16deg)}100%{transform:none}}
+@keyframes no{20%,60%{transform:translateX(-.25rem) rotate(-9deg)}40%,80%{transform:translateX(.25rem) rotate(9deg)}30%{opacity:.8}}
+.snow{position:relative;height:clamp(23rem,63svh,43rem);overflow:hidden;background:#dfe6f6 var(--still) 50% 50%/cover;box-shadow:inset 0 0 0 3px var(--dark)}
+.snow>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}.live canvas{opacity:1}
 .live{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .snow::after{content:"";position:absolute;inset:0;box-shadow:inset 0 .5rem .9rem rgba(25,40,90,.38),inset 0 0 0 3px var(--dark);pointer-events:none}
 .snow canvas:focus-visible{outline-offset:-7px}
@@ -210,7 +217,7 @@ button{font-size:1.08rem;padding:.85rem 1.1rem .8rem}
 .cards li:nth-child(n){grid-column:span 3}
 }
 @media (max-width:40rem){
-.fence{width:calc(100% - 3.6rem)}.snow{height:clamp(22rem,58svh,34rem)}
+.fence{width:calc(100% - 3.6rem)}.snow{height:clamp(20.5rem,55svh,32rem)}
 .do{gap:.5rem .55rem;margin-inline:-.7rem}.go,.do .badge{font-size:1.02rem;padding:.75rem .8rem .7rem}
 .tagline{font-size:1rem;margin-top:.35rem}
 @media (max-height:44rem){.say{top:3.4rem}.cover img{object-position:50% 22%}}
