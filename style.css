@@ -102,7 +102,7 @@ section.yard:not(.hero){padding:clamp(.8rem,1.1vw,1rem) 0 clamp(5rem,10vw,8.5rem
 .print{position:absolute;z-index:3;left:50%;top:50%;height:78%;width:auto;border:.7rem solid #fff;border-bottom-width:1.1rem;box-shadow:0 .7rem 1.6rem rgba(20,30,70,.45);transform:translate(-50%,-50%) rotate(-3deg);animation:print .5s cubic-bezier(.3,1.5,.5,1);transition:transform .5s,opacity .5s;pointer-events:none}
 .print.away{transform:translate(-50%,40%) rotate(6deg);opacity:0}
 @keyframes print{0%{transform:translate(-50%,-150%) rotate(9deg)}}
-.put span+span,.mouse .put span{display:none}.mouse .put span+span{display:inline}
+.put b{font-weight:400}.put span+span,.mouse .put span{display:none}.mouse .put span+span{display:inline}
 
 /* ---- a minute */
 .look{--here:var(--look);--back:var(--look2);background:var(--here)}
@@ -225,7 +225,7 @@ button{font-size:1.08rem;padding:.85rem 1.1rem .8rem}
 .cards li:nth-child(n){grid-column:span 3}
 }
 @media (max-width:40rem){
-.hint{bottom:4.6rem}.tool{bottom:.7rem}.again{left:.7rem}.shoot{right:.7rem}
+.hint{bottom:.95rem;max-width:calc(100% - 9.6rem);font-size:.95rem;padding:.6em .85em .5em}.push{font-size:1.2rem}.put b{display:none}.tool{bottom:.7rem}.again{left:.7rem}.shoot{right:.7rem}
 .fence{width:calc(100% - 3.6rem)}.snow{height:clamp(20.5rem,55svh,32rem)}
 .do{gap:.5rem .55rem;margin-inline:-.7rem}.go,.do .badge{font-size:1.02rem;padding:.75rem .8rem .7rem}
 .tagline{font-size:1rem;margin-top:.35rem}

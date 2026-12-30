@@ -303,14 +303,24 @@ void main() {
   // size, how much over the ground, how big the ball has to be, and how tall it is
   const KINDS = { mitten: [1.0, .02, 0, .93], gift: [.95, -.02, 0, 1.1], bell: [.95, .02, 0, 1.0], key: [.85, .06, 0, 1.2], sledge: [1.15, .12, .55, 1.0], chest: [1.15, -.05, 0, 1.1], acorn: [.62, 0, 0, 1.5], gnome: [1.0, 0, 0, 1.6], mammoth: [1.7, -.18, .92, 1.2] }, ROW = ['mitten', 'gift', 'bell', 'acorn', 'gnome', 'sledge', 'key', 'chest', 'mammoth', 'man'], HUT = [13.5, -14.6];
   let storm = null;      // {t, k, row} while it snows again
-  let things_ = [], got = new Set(), mirror = 1, glow = 3, party = 0, smoke = 0; me.items = [];
+  let things_ = [], got = new Set(), hutAge = 9, glow = 3, party = 0, smoke = 0; me.items = [];
   const lump = (x, z, high, wide) => { const c = Math.round((x / WIDE + .5) * N), d = Math.round((z / WIDE + .5) * N), R = Math.ceil(wide * 2 / CELL); for (let j = d - R; j <= d + R; j++) for (let i = c - R; i <= c + R; i++) { const q = Math.hypot(i - c, j - d) * CELL / wide; snow[j * N + i] += high * Math.exp(-q * q * 2.2); } dirty = [0, 0, N - 1, N - 1]; };
+  // After a snowfall not even the pond and the hut are where they were
+  const PONDS = [[-16, -13.5], [-13.5, 14], [13, 3]], HUTS = [[13.5, -14.6], [10, 17.5], [-11.5, -3.5]]; let before = [];
+  function resettle() {
+    const other = (list, was, ok) => list.filter(p => Math.hypot(p[0] - was[0], p[1] - was[1]) > 1 && ok(p)).sort(() => Math.random() - .5)[0], me_ = p => Math.hypot(p[0] - me.x, p[1] - me.z);
+    const p = other(PONDS, POND, q => me_(q) > 7.5) || POND; POND[0] = p[0]; POND[1] = p[1]; POND[3] = bed(p[0], p[1]) - .12; const h = other(HUTS, HUT, q => me_(q) > 5 && Math.hypot(q[0] - p[0], q[1] - p[1]) > 9) || HUT; HUT[0] = h[0]; HUT[1] = h[1]; hutAge = 0;
+  }
+  function anywhere(taken) {      // far from the ball, from the rest and from where anything was the last time
+    for (let k = 0; k < 400; k++) { const x = rnd(-19, 19), z = rnd(-19, 19), far = (a, b, d) => Math.hypot(a - x, b - z) > d; if (far(me.x, me.z, 5) && far(POND[0], POND[1], 6.4) && far(HUT[0], HUT[1], 3.8) && FIRS.every(f => far(f[0], f[1], 2.4)) && taken.every(q => far(q[0], q[1], 5)) && (k > 250 || before.every(q => far(q[0], q[1], 3.5)))) return [x, z]; }
+    return [rnd(-8, 8), rnd(-8, 8)];
+  }
   function hide() {
+    if (storm) resettle();
     const spots = [[13.2, -2.2], [-13.0, -1.6], [2.4, 7.4], [-7.6, 9.0], [11.6, 6.4]].sort(() => Math.random() - .5), put = (k, x, z) => { things_.push({ k, x, z, yaw: rnd(-.5, .5), on: 0, t: 0, shook: 0 }); lump(x, z, k === 'mammoth' ? .05 : k === 'key' ? .12 : .22, k === 'chest' || k === 'sledge' ? 1.0 : .62); };
     const at = v => Math.round((v / WIDE + .5) * N), R = POND[2] * 1.2; for (let j = at(POND[1] - R); j < at(POND[1] + R); j++) for (let i = at(POND[0] - R); i < at(POND[0] + R); i++) { const d = Math.hypot((i / N - .5) * WIDE - POND[0], (j / N - .5) * WIDE - POND[1]) / POND[2]; if (d < 1.15) snow[j * N + i] = DEEP * mix(.30, 1, step(.86, 1.13, d)); }
-    things_ = []; const from = storm ? [me.x, me.z] : [9, 9], far = (x, z) => { const l = Math.hypot(x - from[0], z - from[1]); return l > 2.6 ? [x, z] : [x + (x > 0 ? -3.2 : 3.2), z]; };
-    const first = [[-2.3, 2.0], [2.3, 2.0], [-2.3, -2.4], [2.3, -2.4]].map(p => [me.x + p[0] * .85, me.z + p[1]]).sort((a, b) => Math.hypot(a[0] - cam.x, a[1] - cam.z) - Math.hypot(b[0] - cam.x, b[1] - cam.z)).find(p => free(...p, .8) && Math.hypot(p[0] - POND[0], p[1] - POND[1]) > 6) || [-2.1, -1.9]; put('mitten', ...(storm ? first : [-2.1, -1.9]));      // the first one is always in sight
-    ['gift', 'bell', 'key', 'sledge', 'chest'].forEach((k, i) => put(k, ...far(spots[i][0] + rnd(-1, 1), spots[i][1] + rnd(-1, 1)))); put('mammoth', POND[0] + .4, POND[1] - .3);
+    things_ = []; const first = [[-2.3, 2.0], [2.3, 2.0], [-2.3, -2.4], [2.3, -2.4]].map(p => [me.x + p[0] * .85, me.z + p[1]]).sort((a, b) => Math.hypot(a[0] - cam.x, a[1] - cam.z) - Math.hypot(b[0] - cam.x, b[1] - cam.z)).find(p => free(...p, .8) && Math.hypot(p[0] - POND[0], p[1] - POND[1]) > 6) || [-2.1, -1.9]; put('mitten', ...(storm ? first : [-2.1, -1.9]));      // the first one is always in sight
+    const taken = []; ['gift', 'bell', 'key', 'sledge', 'chest'].forEach((k, i) => { const p = storm ? anywhere(taken) : [spots[i][0] + rnd(-1, 1), spots[i][1] + rnd(-1, 1)]; taken.push(p); put(k, ...p); }); before = taken; put('mammoth', POND[0] + .4, POND[1] - .3);
   }
   hide();
   const slot = k => row?.children[ROW.indexOf(k)], row = document.querySelector('.finds');
@@ -339,13 +349,13 @@ void main() {
         q.on = 4; const s = me.spin, spot_ = () => { const w = unit([rnd(-1, 1), rnd(-.2, .6), rnd(.1, 1)]); return [0, 1, 2].map(i => s[i * 3] * w[0] + s[i * 3 + 1] * w[1] + s[i * 3 + 2] * w[2]); }, crowd = d => Math.max(-1, ...me.items.map(i => dot(i.y, d))), d = [...Array(14)].map(spot_).sort((a, b) => crowd(a) - crowd(b))[0], x = unit(cross(Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], d)); me.items.push({ k: q.k === 'chest' ? 'open' : q.k, x, y: d, z: cross(x, d), t: 0, size, tall: KINDS[q.k][3] }); found(q.k); puffs(me.x, me.y, me.z, me.r, 4);
       }
     }
-    things_ = things_.filter(q => q.on !== 4); for (const i of me.items) i.t += dt;
+    hutAge += dt; things_ = things_.filter(q => q.on !== 4); for (const i of me.items) i.t += dt;
     // the hut: whoever knocks wakes the gnome
     { const v = against(HUT[0], HUT[1], 1.35 + me.r * .9); if (v > .5) { puffs(HUT[0], soil(...HUT) + 2.2, HUT[1] + .4, .8, 14); if (!got.has('gnome') && !things_.some(q => q.k === 'gnome')) { const q = { k: 'gnome', x: HUT[0] - .5, z: HUT[1] + 1.35, yaw: 0, shook: 0, t: 0, on: 0 }; things_.push(q); out(q); } } }
     if (!still.matches && (smoke -= dt) < 0) { smoke = .28; if (Math.hypot(HUT[0] - cam.x, HUT[1] - cam.z) < 18) throw_(HUT[0] + .55, soil(...HUT) + 3.05, HUT[1] - .35, .35, .9, .05, .14, 1.8, 0); }
     // far from everything, a glimmer at the edge of the picture on the side where the nearest one is
     if (!still.matches && touched && (glow -= dt) < 0) {
-      glow = 2.6; const far = [...things_.filter(q => q.on === 0 && me.r >= KINDS[q.k][2] && (q.k !== 'chest' || got.has('key'))), ...(got.has('gnome') ? [] : [{ x: HUT[0], z: HUT[1] }]), ...(got.has('acorn') ? [] : [{ x: FIRS[0][0], z: FIRS[0][1] }])].sort((a, b) => near(a) - near(b))[0];
+      glow = 2.6; const far = [...things_.filter(q => q.on === 0 && me.r >= KINDS[q.k][2] && (q.k !== 'chest' || got.has('key'))), ...(got.has('gnome') ? [] : [{ x: HUT[0], z: HUT[1] }]), ...(got.has('acorn') ? [] : FIRS.map(f => ({ x: f[0], z: f[1] })))].sort((a, b) => near(a) - near(b))[0];
       if (far) { const p = onscreen(far.x, soil(far.x, far.z) + .5, far.z); if (Math.abs(p[0]) > .95 || Math.abs(p[1]) > .95) { let k = 1; for (let i = 1; i < 40; i++) { const x = mix(me.x, far.x, i / 40), z = mix(me.z, far.z, i / 40), c = onscreen(x, soil(x, z) + .6, z); if (Math.abs(c[0]) > .88 || Math.abs(c[1]) > .84) { k = i / 40; break; } } const x = mix(me.x, far.x, k), z = mix(me.z, far.z, k); for (let i = 0; i < 6; i++) throw_(x + rnd(-.5, .5), soil(x, z) + DEEP + rnd(.1, .7), z + rnd(-.4, .4), 0, rnd(.1, .5), 0, rnd(.10, .24), rnd(.8, 1.7), 2); } }
     }
     if (party > 0) { party -= dt; for (let i = 0; i < 3; i++) { const hh = cam.far * .33, hw = hh * cam.w / cam.h; throw_(cam.x + rnd(-hw, hw), 5, cam.z + rnd(-hh, hh), rnd(-.5, .5), -1, rnd(-.5, .5), rnd(.07, .12), 2.6, 3, Math.random()); } }
@@ -443,7 +453,7 @@ void main() {
     toy(firs, ONE);
     const place = (x, y, z, s, yaw, a = 0, tilt = 0) => model({ x, y, z, a }, s, yaw, tilt), on = (x, y, z, r, spin, items) => { for (const i of items || []) { const s = Math.min(i.size, .95 * r / i.tall * 1.25) * pop(i.t + .05), g = v => [0, 1, 2].map(k => spin[k] * v[0] + spin[3 + k] * v[1] + spin[6 + k] * v[2]), X = g(i.x), Y = g(i.y), Z = g(i.z); if (Y[1] < -.93) continue; const low = r === me.r && x === me.x ? 1 - .72 * step(.62, .92, Y[1]) : 1;      // what comes under the penguin goes flat: he is always seen
       toy(TOYS[i.k], [...X.map(v => v * s), 0, ...Y.map(v => v * s * low), 0, ...Z.map(v => v * s), 0, x + Y[0] * r * .93, y + Y[1] * r * .93, z + Y[2] * r * .93, 1]); } };
-    if (near({ x: HUT[0], z: HUT[1] })) toy(TOYS.hut, place(HUT[0], soil(...HUT) + .12, HUT[1], 1.05, -.18));
+    if (near({ x: HUT[0], z: HUT[1] })) toy(TOYS.hut, place(HUT[0], soil(...HUT) + .12 - (storm && storm.row < 0 ? storm.k * storm.k * 3.8 : 0), HUT[1], 1.05 * (still.matches ? 1 : pop(hutAge + .06)), -.18));
     on(me.x, me.y, me.z, me.r, me.spin, me.items); for (const m of here) m.parts.forEach((p, i) => { const q = pose(m, i); on(q.x, q.y, q.z, p.r, p.spin, p.items); });
     for (const q of things_) { if (!near(q) || storm && storm.k > .6) continue; const [size, up] = KINDS[q.k], land = soil(q.x, q.z), t = q.t, what = TOYS[q.k === 'chest' && q.open ? 'open' : q.k];
       if (q.on === 0) toy(what, place(q.x, land + up, q.z, size * (still.matches ? 1 : pop(q.t + .06)), q.yaw, .12 + q.shook * .3 * Math.sin(q.shook * 30), q.k === 'sledge' ? -.75 : 0));
